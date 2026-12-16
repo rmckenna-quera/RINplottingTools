@@ -1,0 +1,340 @@
+<!--EXTRA_CSS-->
+  /* ---- conditions strip ---- */
+  .conditions {
+    margin-top: 22px;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 13px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 14px 26px;
+  }
+  .cond dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 3px;
+  }
+  .cond dd {
+    margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+
+  /* ---- sections ---- */
+  section { display: flex; flex-direction: column; gap: 15px; }
+  .h2 {
+    font-size: 13px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin: 0;
+    padding-bottom: 9px; border-bottom: 1px solid var(--rule);
+  }
+  section p { margin: 0; max-width: 68ch; color: var(--ink-2); }
+  section p strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- ranked table ---- */
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 14px; }
+  caption {
+    caption-side: bottom; text-align: left; padding-top: 12px;
+    font-size: 13px; color: var(--muted);
+  }
+  th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500; text-align: right;
+    padding: 0 12px 8px 0; border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  th.l, td.l { text-align: left; }
+  td {
+    padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule);
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  tbody tr:last-child td { border-bottom: 1px solid var(--rule-strong); }
+  td.name { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  td.name .sw { display: inline-block; margin-right: 9px; vertical-align: baseline; width: 11px; height: 11px; }
+  .rank { color: var(--muted); font-family: "IBM Plex Mono", monospace; width: 1%; padding-right: 14px; }
+  .delta { width: 200px; }
+  .deltabar { display: flex; align-items: center; gap: 9px; justify-content: flex-end; }
+  .deltabar .track {
+    flex: 1; height: 6px; border-radius: 1px; overflow: hidden;
+    background: color-mix(in srgb, var(--fade) 55%, transparent);
+  }
+  .deltabar .fill { display: block; height: 100%; background: var(--axis); border-radius: 1px; opacity: .75; }
+  .deltabar .v {
+    font-family: "IBM Plex Mono", monospace; font-size: 13px;
+    color: var(--ink-2); width: 4.2em; text-align: right;
+  }
+  .tied { color: var(--accent); }
+
+  /* ---- findings ---- */
+  .findings { display: grid; gap: 17px; }
+  .finding {
+    display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+    gap: 5px 24px; padding-bottom: 17px; border-bottom: 1px solid var(--rule);
+  }
+  .finding:last-child { border-bottom: 0; padding-bottom: 0; }
+  .finding h3 {
+    margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500; padding-top: 2px;
+  }
+  .finding p { max-width: 66ch; }
+  @media (max-width: 620px) {
+    .finding { grid-template-columns: 1fr; }
+    .delta { width: 110px; }
+    .deltabar .track { display: none; }
+  }
+
+  /* ---- project files ---- */
+  .files {
+    border: 1px solid var(--rule); border-radius: 3px;
+    background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .filebar {
+    display: flex; flex-wrap: wrap; gap: 2px;
+    padding: 7px 8px; border-bottom: 1px solid var(--rule); background: var(--plate);
+  }
+  .filebar button {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px;
+    background: none; border: 1px solid transparent; color: var(--muted);
+    padding: 4px 10px; border-radius: 3px;
+  }
+  .filebar button:hover { color: var(--ink); background: var(--surface); border-color: var(--rule); }
+  .filebar button[aria-selected="true"] {
+    color: var(--ink); background: var(--surface);
+    border-color: var(--rule-strong); font-weight: 500;
+  }
+  .filebody { position: relative; }
+  .filebody pre {
+    margin: 0; padding: 16px 18px; max-height: 460px; overflow: auto;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12.5px; line-height: 1.62; color: var(--ink-2);
+    tab-size: 4; white-space: pre;
+  }
+  .filebody pre[hidden] { display: none !important; }
+  .copy {
+    position: absolute; top: 10px; right: 14px; z-index: 2;
+    font-size: 11.5px; padding: 3px 9px;
+    background: var(--surface); opacity: .9;
+  }
+  .filemeta {
+    display: flex; gap: 2px 18px; flex-wrap: wrap; line-height: 1.5;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+
+  footer {
+    border-top: 1px solid var(--rule); padding-top: 15px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; letter-spacing: .04em; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 8px 22px;
+  }
+<!--/EXTRA_CSS-->
+
+<!--HEADER_EXTRA-->
+    <dl class="conditions">
+      <div class="cond"><dt>Source</dt><dd>__SOURCE__</dd></div>
+      <div class="cond"><dt>Detector load</dt><dd>__LOAD__</dd></div>
+      <div class="cond"><dt>DC level</dt><dd>__VRANGE__</dd></div>
+      <div class="cond"><dt>Scans averaged</dt><dd>__SCANS__</dd></div>
+      <div class="cond"><dt>Span</dt><dd>__SPAN__</dd></div>
+      <div class="cond"><dt>Runs</dt><dd>__DATES__</dd></div>
+    </dl>
+<!--/HEADER_EXTRA-->
+
+<!--SECTIONS-->
+  <section>
+    <h2 class="h2">Ranked by integrated RIN, 100 Hz – 3 MHz</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l" scope="col">#</th>
+            <th class="l" scope="col">__UNIT__</th>
+            <th scope="col">Integrated RIN</th>
+            <th scope="col">dBc</th>
+            <th scope="col">100 Hz–1 kHz</th>
+            <th scope="col">1–10 kHz</th>
+            <th scope="col">10 kHz–3 MHz</th>
+            <th scope="col">vs. best</th>
+          </tr>
+        </thead>
+        <tbody>
+__ROWS__
+        </tbody>
+        <caption>
+          Integrated RIN is √(∫ PSD df) over the band, as %RMS, computed from the unbinned
+          data. Sub-band columns show where each configuration spends its noise — here
+          almost all of it lands in the top band. Anything inside 0.3 dB of the leader
+          should be read as tied rather than ranked.
+        </caption>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h2">What the data supports</h2>
+    <div class="findings">
+      <div class="finding">
+        <h3>Read this first</h3>
+        <p>
+          These are <strong>in-loop measurements</strong>: the same photodiode drives the AOM
+          intensity servo and records the RIN. Below the loop bandwidth the trace is
+          suppressed by |1+G| while the servo writes the detector's own noise (shot noise,
+          TIA noise, pickup) onto the beam — so the identical, quiet traces below ~60 kHz show
+          the loop working on its own sensor, not the RIN of the light. Near crossover both
+          laser and sensor noise are amplified onto the beam; well above it the in-loop and
+          out-of-loop readings converge. Above 100 kHz the floor away from spurs sits at
+          −147 to −149 dBc/Hz, about the shot-noise level for ~247 µA (assuming the 10 kΩ is
+          the PD load).
+        </p>
+      </div>
+      <div class="finding">
+        <h3>The servo is oscillating</h3>
+        <p>
+          One mechanism dominates every run: a harmonic comb whose fundamental F moves with
+          configuration — <strong>256–261 kHz</strong> on G60M out0, <strong>280–288 kHz</strong> on out4,
+          <strong>~293 kHz</strong> on the EC111 — with harmonics to 10F and a weaker cluster near F/2.
+          It carries <strong>~99 % of the integrated power</strong>. With the spurs removed every
+          configuration falls to <strong>13–16 m%</strong>, the same as the whole August 24 V supply
+          survey. Broad humps (EC111, full-power runs) look like a low-margin servo bump; sharp
+          lines (LP filter, fan off) look like a limit cycle. For an integrator plus delay,
+          oscillation sits near 1/(4τ), so τ ≈ 0.85–1 µs of total loop delay — reasonable for AOM
+          acoustic transit plus RF and servo electronics.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>The ranking is phase margin</h3>
+        <p>
+          The table ranks each configuration's servo stability, not the noise of the RF source.
+          The <strong>LP filter</strong> adds phase lag and gives the worst oscillation (−79 dBc/Hz at the
+          fundamental). <strong>Full power</strong> puts the AOM nearer saturation, so the slope from RF
+          power to light — and with it the loop gain — falls, giving a hump instead of a line.
+          <strong>Out0 vs out4</strong> run at different output levels, hence different loop gain and F.
+          <strong>Fan state</strong> leaves the integral unchanged (0.03 dB) but fan-off runs collapse
+          into sharp lines while fan-on runs smear. <strong>EC111 vs G60M</strong> cannot be judged from
+          this set: each sat at its own AOM operating point.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Not the supplies</h3>
+        <p>
+          In the August 24 V survey on the same RF chain, the Rigol DP832 (with cap) integrated to
+          <strong>15.8 m%</strong> and the GW Instek PSU3050 — now the servo's ±15 V supply — to
+          <strong>15.4 m%</strong>, neither with any comb. Supply ripple would also sit at a fixed
+          frequency rather than tracking RF channel, level and filtering.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>G60M clock family</h3>
+        <p>
+          Lines at n × <strong>195.3125 kHz</strong> (25 MHz / 128; n = 1, 2, 3, 4, 7, 8, 12, 13) appear in
+          every G60M run and not with the EC111 — a divided digital clock in the SOM (synced
+          regulator, Ethernet, DAC/FPGA activity). Together <strong>5–7 m%</strong>: small beside the
+          comb, but 10–20 % of the power left once the oscillation is fixed. Check the G60M output
+          for sidebands at carrier ± 195.3 kHz to tell RF-path AM from coupling at the detector.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Fixed lines</h3>
+        <p>
+          <strong>321.2 kHz</strong> (with 642.4 and 963 kHz) sits at −100.5 dBc/Hz in all eight runs to
+          ±0.7 dB. It was already in August — including the background run with the AOM bypassed,
+          at −108 — so it comes from the seed/detection chain or ambient pickup, and has grown
+          ~8 dB (the DC-level change explains ~1.5 dB). <strong>206.5 kHz, 499 kHz and 2.27 MHz</strong>
+          are new since August: candidates are the servo electronics, its ±15 V supply, or new
+          bench equipment. All of these together come to ~12 m%.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Next measurements</h3>
+        <p>
+          Add an <strong>out-of-loop photodiode</strong> (beam pick-off after the AOM, own supply and
+          ground) and take RIN there. Measure the <strong>loop transfer function</strong> per
+          configuration with a swept sine at the servo summing node. Run once with the loop
+          <strong>open or in hold</strong> and once with the <strong>servo gain stepped down</strong> — a loop
+          oscillation drops and moves, supply ingress does not. Then repeat the source comparison
+          out of loop at matched diffraction efficiency, not matched source setting.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Caveat</h3>
+        <p>
+          One scan per configuration, all taken 29 Sep 2026, 68–100 averages. DC level was
+          2.46–2.49 V against 2.91–2.94 V in the August survey, so the optical operating point
+          differs between the two data sets. The matrix is incomplete (no plain out0 baseline
+          with filter and fan both normal). Spur attributions above are inferred from the
+          spectra and need the out-of-loop and open-loop runs to confirm.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h2">The project, in full</h2>
+    <p>
+      Everything needed to rebuild this page from scratch. Drop a new CSV into
+      <code>data/</code> — the file name becomes the legend label, underscores become spaces,
+      a double underscore becomes a dash — then run the three generators. A label starting
+      with <code>CONTROL</code> sorts first; the rest are alphabetical, and colours follow
+      legend position.
+    </p>
+    <div class="files">
+      <div class="filebar" role="tablist" aria-label="Project files">
+__TABS__
+      </div>
+      <div class="filebody">
+        <button type="button" class="copy" id="copyBtn">Copy</button>
+__PANES__
+      </div>
+    </div>
+    <p class="filemeta">
+__META__
+    </p>
+  </section>
+
+  <footer>
+    <span>__SOURCE__</span>
+    <span>__N__ configurations · __NFREQ__ points each</span>
+    <span>EC111 · G60M</span>
+    <span>Generated __DATE__</span>
+  </footer>
+<!--/SECTIONS-->
+
+<!--SCRIPT-->
+(function () {
+  var bar = document.querySelector(".filebar");
+  if (!bar) return;
+  var tabs = Array.prototype.slice.call(bar.querySelectorAll("button"));
+  var panes = Array.prototype.slice.call(document.querySelectorAll(".filebody pre"));
+  var copy = document.getElementById("copyBtn");
+
+  function show(i) {
+    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i ? "true" : "false"); });
+    panes.forEach(function (p, k) { p.hidden = k !== i; });
+    copy.textContent = "Copy";
+  }
+  tabs.forEach(function (t, i) { t.addEventListener("click", function () { show(i); }); });
+  show(0);
+
+  copy.addEventListener("click", function () {
+    var pane = panes.filter(function (p) { return !p.hidden; })[0];
+    if (!pane) return;
+    var text = pane.textContent;
+    function selectIt() {
+      var r = document.createRange();
+      r.selectNodeContents(pane);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(r);
+      copy.textContent = "Selected — ⌘/Ctrl-C";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        copy.textContent = "Copied";
+        setTimeout(function () { copy.textContent = "Copy"; }, 1600);
+      }, selectIt);
+    } else {
+      selectIt();
+    }
+  });
+})();
+<!--/SCRIPT-->

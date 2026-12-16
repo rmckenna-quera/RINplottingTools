@@ -1,0 +1,273 @@
+<!--EXTRA_CSS-->
+  /* ---- conditions strip ---- */
+  .conditions {
+    margin-top: 22px;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 13px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 14px 26px;
+  }
+  .cond dt {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin: 0 0 3px;
+  }
+  .cond dd {
+    margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink);
+  }
+
+  /* ---- sections ---- */
+  section { display: flex; flex-direction: column; gap: 15px; }
+  .h2 {
+    font-size: 13px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin: 0;
+    padding-bottom: 9px; border-bottom: 1px solid var(--rule);
+  }
+  section p { margin: 0; max-width: 68ch; color: var(--ink-2); }
+  section p strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- ranked table ---- */
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 660px; font-size: 14px; }
+  caption {
+    caption-side: bottom; text-align: left; padding-top: 12px;
+    font-size: 13px; color: var(--muted);
+  }
+  th {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500; text-align: right;
+    padding: 0 12px 8px 0; border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  th.l, td.l { text-align: left; }
+  td {
+    padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule);
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+  tbody tr:last-child td { border-bottom: 1px solid var(--rule-strong); }
+  td.name { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  td.name .sw { display: inline-block; margin-right: 9px; vertical-align: baseline; width: 11px; height: 11px; }
+  .rank { color: var(--muted); font-family: "IBM Plex Mono", monospace; width: 1%; padding-right: 14px; }
+  .delta { width: 200px; }
+  .deltabar { display: flex; align-items: center; gap: 9px; justify-content: flex-end; }
+  .deltabar .track {
+    flex: 1; height: 6px; border-radius: 1px; overflow: hidden;
+    background: color-mix(in srgb, var(--fade) 55%, transparent);
+  }
+  .deltabar .fill { display: block; height: 100%; background: var(--axis); border-radius: 1px; opacity: .75; }
+  .deltabar .v {
+    font-family: "IBM Plex Mono", monospace; font-size: 13px;
+    color: var(--ink-2); width: 4.2em; text-align: right;
+  }
+  .tied { color: var(--accent); }
+
+  /* ---- findings ---- */
+  .findings { display: grid; gap: 17px; }
+  .finding {
+    display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+    gap: 5px 24px; padding-bottom: 17px; border-bottom: 1px solid var(--rule);
+  }
+  .finding:last-child { border-bottom: 0; padding-bottom: 0; }
+  .finding h3 {
+    margin: 0; font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--accent); font-weight: 500; padding-top: 2px;
+  }
+  .finding p { max-width: 66ch; }
+  @media (max-width: 620px) {
+    .finding { grid-template-columns: 1fr; }
+    .delta { width: 110px; }
+    .deltabar .track { display: none; }
+  }
+
+  /* ---- project files ---- */
+  .files {
+    border: 1px solid var(--rule); border-radius: 3px;
+    background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .filebar {
+    display: flex; flex-wrap: wrap; gap: 2px;
+    padding: 7px 8px; border-bottom: 1px solid var(--rule); background: var(--plate);
+  }
+  .filebar button {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px;
+    background: none; border: 1px solid transparent; color: var(--muted);
+    padding: 4px 10px; border-radius: 3px;
+  }
+  .filebar button:hover { color: var(--ink); background: var(--surface); border-color: var(--rule); }
+  .filebar button[aria-selected="true"] {
+    color: var(--ink); background: var(--surface);
+    border-color: var(--rule-strong); font-weight: 500;
+  }
+  .filebody { position: relative; }
+  .filebody pre {
+    margin: 0; padding: 16px 18px; max-height: 460px; overflow: auto;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12.5px; line-height: 1.62; color: var(--ink-2);
+    tab-size: 4; white-space: pre;
+  }
+  .filebody pre[hidden] { display: none !important; }
+  .copy {
+    position: absolute; top: 10px; right: 14px; z-index: 2;
+    font-size: 11.5px; padding: 3px 9px;
+    background: var(--surface); opacity: .9;
+  }
+  .filemeta {
+    display: flex; gap: 2px 18px; flex-wrap: wrap; line-height: 1.5;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; color: var(--muted);
+  }
+
+  footer {
+    border-top: 1px solid var(--rule); padding-top: 15px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; letter-spacing: .04em; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 8px 22px;
+  }
+<!--/EXTRA_CSS-->
+
+<!--HEADER_EXTRA-->
+    <dl class="conditions">
+      <div class="cond"><dt>Source</dt><dd>__SOURCE__</dd></div>
+      <div class="cond"><dt>Detector load</dt><dd>__LOAD__</dd></div>
+      <div class="cond"><dt>DC level</dt><dd>__VRANGE__</dd></div>
+      <div class="cond"><dt>Scans averaged</dt><dd>__SCANS__</dd></div>
+      <div class="cond"><dt>Span</dt><dd>__SPAN__</dd></div>
+      <div class="cond"><dt>Runs</dt><dd>__DATES__</dd></div>
+    </dl>
+<!--/HEADER_EXTRA-->
+
+<!--SECTIONS-->
+  <section>
+    <h2 class="h2">Ranked by integrated RIN, __BAND__</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="l" scope="col">#</th>
+            <th class="l" scope="col">__UNIT__</th>
+            <th scope="col">Integrated RIN</th>
+            <th scope="col">dBc</th>
+            <th scope="col">100 Hz–1 kHz</th>
+            <th scope="col">1–10 kHz</th>
+            <th scope="col">10 kHz–3 MHz</th>
+            <th scope="col">vs. best</th>
+          </tr>
+        </thead>
+        <tbody>
+__ROWS__
+        </tbody>
+        <caption>
+          Integrated RIN is √(∫ PSD df) over the band, as %RMS, computed from the unbinned
+          data. Sub-band columns show where each unit spends its noise. Anything
+          inside 0.3 dB of the leader
+          should be read as tied rather than ranked.
+        </caption>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h2">What the data supports</h2>
+    <div class="findings">
+      <div class="finding">
+        <h3>Read this first</h3>
+        <p>
+          Edit these findings in <code>report_sections.html</code> (the
+          <code>&lt;!--SECTIONS--&gt;</code> block). Say how the measurement was taken
+          — detector arrangement, in-loop or out-of-loop, averaging — and what the
+          reader should and should not conclude from the spectra above.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>What moves the ranking</h3>
+        <p>
+          Name the mechanism behind the differences: broadband floor, 1/f corner,
+          discrete spurs and their harmonic families, and which band carries the
+          integrated power. The ranked table above is regenerated from the data;
+          this prose is the standing interpretation.
+        </p>
+      </div>
+      <div class="finding">
+        <h3>Caveat</h3>
+        <p>
+          Scans per unit, dates, DC level and anything that changed between runs.
+          Say which conclusions are inferred from the spectra and which were
+          confirmed by a separate measurement.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="h2">The project, in full</h2>
+    <p>
+      Everything needed to rebuild this page from scratch. Drop a new CSV into
+      <code>data/</code> — the file name becomes the legend label, underscores become spaces,
+      a double underscore becomes a dash — then run the three generators. A label starting
+      with <code>CONTROL</code> sorts first; the rest are alphabetical, and colours follow
+      legend position.
+    </p>
+    <div class="files">
+      <div class="filebar" role="tablist" aria-label="Project files">
+__TABS__
+      </div>
+      <div class="filebody">
+        <button type="button" class="copy" id="copyBtn">Copy</button>
+__PANES__
+      </div>
+    </div>
+    <p class="filemeta">
+__META__
+    </p>
+  </section>
+
+  <footer>
+    <span>__SOURCE__</span>
+    <span>__N__ traces · __NFREQ__ points each</span>
+    <span>Generated __DATE__</span>
+  </footer>
+<!--/SECTIONS-->
+
+<!--SCRIPT-->
+(function () {
+  var bar = document.querySelector(".filebar");
+  if (!bar) return;
+  var tabs = Array.prototype.slice.call(bar.querySelectorAll("button"));
+  var panes = Array.prototype.slice.call(document.querySelectorAll(".filebody pre"));
+  var copy = document.getElementById("copyBtn");
+
+  function show(i) {
+    tabs.forEach(function (t, k) { t.setAttribute("aria-selected", k === i ? "true" : "false"); });
+    panes.forEach(function (p, k) { p.hidden = k !== i; });
+    copy.textContent = "Copy";
+  }
+  tabs.forEach(function (t, i) { t.addEventListener("click", function () { show(i); }); });
+  show(0);
+
+  copy.addEventListener("click", function () {
+    var pane = panes.filter(function (p) { return !p.hidden; })[0];
+    if (!pane) return;
+    var text = pane.textContent;
+    function selectIt() {
+      var r = document.createRange();
+      r.selectNodeContents(pane);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(r);
+      copy.textContent = "Selected — ⌘/Ctrl-C";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        copy.textContent = "Copied";
+        setTimeout(function () { copy.textContent = "Copy"; }, 1600);
+      }, selectIt);
+    } else {
+      selectIt();
+    }
+  });
+})();
+<!--/SCRIPT-->

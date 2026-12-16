@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+# generated deliverables (regenerate from data/)
+rin-*/outputs/*
+!rin-*/outputs/.gitkeep
+# the smoke-test folder
+rin-smoke/
+# editor / OS
+.vscode/
+Thumbs.db
+.DS_Store

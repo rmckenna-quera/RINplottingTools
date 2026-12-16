@@ -1,0 +1,680 @@
+<title>__PAGE_NAME__</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #f3f5f2;
+    --surface: #ffffff;
+    --plate: #fbfcfa;
+    --ink: #141813;
+    --ink-2: #414940;
+    --muted: #656d63;
+    --rule: #dee3db;
+    --rule-strong: #c4ccc1;
+    --accent: #1c6b4c;
+    --grid: #e6eae4;
+    --axis: #a8b1a5;
+    --fade: #d3d9d0;
+    --shadow: 0 1px 2px rgba(20, 24, 19, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #0e110d;
+      --surface: #161a15;
+      --plate: #1b201a;
+      --ink: #edf1ea;
+      --ink-2: #c3cbc0;
+      --muted: #949d91;
+      --rule: #272d25;
+      --rule-strong: #3a4238;
+      --accent: #5cbb91;
+      --grid: #242a23;
+      --axis: #4a5348;
+      --fade: #333b31;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #0e110d;
+    --surface: #161a15;
+    --plate: #1b201a;
+    --ink: #edf1ea;
+    --ink-2: #c3cbc0;
+    --muted: #949d91;
+    --rule: #272d25;
+    --rule-strong: #3a4238;
+    --accent: #5cbb91;
+    --grid: #242a23;
+    --axis: #4a5348;
+    --fade: #333b31;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace; }
+
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 11.5px; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 8px;
+  }
+  h1 {
+    font-size: clamp(23px, 3vw, 29px); line-height: 1.2; font-weight: 600;
+    letter-spacing: -.015em; margin: 0; text-wrap: balance;
+  }
+  .sub { margin: 8px 0 0; color: var(--ink-2); max-width: 68ch; }
+
+  /* ---- toolbar ---- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+  }
+  .ctl { display: flex; align-items: center; gap: 9px; }
+  .ctl label {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap;
+  }
+  input[type="range"] { width: 132px; accent-color: var(--accent); }
+  .ctl output {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink);
+    min-width: 3.4em;
+  }
+  button {
+    font: inherit; font-size: 13px;
+    color: var(--ink-2); background: var(--plate);
+    border: 1px solid var(--rule-strong); border-radius: 3px;
+    padding: 4px 11px; cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--accent); }
+  button:focus-visible, .legend-item:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .hint {
+    margin-left: auto; font-size: 12.5px; color: var(--muted);
+  }
+
+  /* ---- chart plate ---- */
+  .plate {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow);
+    padding: 8px;
+  }
+  .plate.drop { border-color: var(--accent); border-style: dashed; }
+  canvas { display: block; width: 100%; height: 520px; touch-action: none; }
+  @media (max-width: 700px) { canvas { height: 380px; } }
+
+  .tip {
+    position: absolute; pointer-events: none; z-index: 3;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 3px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.14);
+    padding: 8px 10px;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px; line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    opacity: 0; transition: opacity .08s linear;
+  }
+  .tip.on { opacity: 1; }
+  .tip .f { color: var(--muted); letter-spacing: .04em; font-size: 11px; display: block; margin-bottom: 5px; }
+  .tip .row { display: flex; align-items: center; gap: 7px; color: var(--ink-2); }
+  .tip .row.top { color: var(--ink); font-weight: 600; }
+  .tip .row .v { margin-left: auto; padding-left: 14px; }
+  .sw { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+
+  /* ---- legend ---- */
+  .legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2px 10px;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 9px; border: 1px solid transparent; border-radius: 3px;
+    background: none; text-align: left; cursor: pointer;
+    font-size: 13.5px; color: var(--ink-2); width: 100%;
+  }
+  .legend-item:hover { background: var(--surface); border-color: var(--rule); }
+  .legend-item .sw { width: 13px; height: 13px; }
+  .legend-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-item .val {
+    margin-left: auto; font-family: "IBM Plex Mono", monospace; font-size: 12px;
+    font-variant-numeric: tabular-nums; color: var(--muted); padding-left: 10px;
+    white-space: nowrap; flex: none;
+  }
+  .legend-item[data-state="solo"] {
+    background: var(--surface); border-color: var(--accent); color: var(--ink); font-weight: 500;
+  }
+  .legend-item[data-state="off"] { opacity: .42; }
+  .legend-item[data-state="off"] .sw { background: var(--fade) !important; }
+
+  .notes {
+    display: flex; flex-wrap: wrap; gap: 6px 24px;
+    border-top: 1px solid var(--rule); padding-top: 14px;
+    font-size: 12.5px; color: var(--muted);
+  }
+  .notes code {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px;
+    background: var(--plate); border: 1px solid var(--rule); border-radius: 2px; padding: 0 4px;
+  }
+  .warn {
+    background: var(--plate); border: 1px solid var(--rule-strong);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px; padding: 10px 13px; font-size: 13px; color: var(--ink-2);
+  }
+  /*__EXTRA_CSS__*/
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">__EYEBROW__</p>
+    <h1>__TITLE__</h1>
+    <p class="sub">__SUBTITLE__</p>
+    <!--__HEADER_EXTRA__-->
+  </header>
+
+  <div class="toolbar">
+    <div class="ctl">
+      <label for="bins">Smoothing</label>
+      <!-- default position is the top stop: no smoothing, raw spectrum -->
+      <input type="range" id="bins" min="24" max="408" step="8" value="408">
+      <output id="binsOut">off</output>
+      <span class="mono" style="font-size:11px;color:var(--muted)"
+            id="binsUnit">bins/dec &gt;1 kHz</span>
+    </div>
+    <div class="ctl">
+      <button type="button" id="reset">Show all</button>
+    </div>
+    <p class="hint">Click a trace to isolate it · ⌘/Ctrl-click to hide one · drop CSVs on the chart to add scans</p>
+  </div>
+
+  <div class="plate" id="plate">
+    <canvas id="chart"></canvas>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div id="overflow"></div>
+
+  <p class="notes">
+    <span>Raw spectrum below 1 kHz; log-binned in linear power above it — slide smoothing to <em>off</em> for the raw spectrum throughout</span>
+    <span>Integrated RIN shown per trace over <span class="mono">__BAND__</span></span>
+    <span>Regenerate from a folder of CSVs with <code>__GENERATOR__</code></span>
+  </p>
+
+  <!--__EXTRA_SECTIONS__-->
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var DATA = __RIN_DATA_JSON__;
+  var PALETTE = ["#2a78d6","#eb6834","#1baf7a","#eda100","#e87ba4","#008300","#4a3aa7","#e34948"];
+
+  var FMIN = DATA.fmin, FMAX = DATA.fmax, YMIN = DATA.ymin, YMAX = DATA.ymax;
+  var SMOOTH_ABOVE = DATA.smoothAbove;
+
+  var canvas = document.getElementById("chart");
+  var ctx = canvas.getContext("2d");
+  var tip = document.getElementById("tip");
+  var plate = document.getElementById("plate");
+  var legendEl = document.getElementById("legend");
+  var binsInput = document.getElementById("bins");
+  var binsOut = document.getElementById("binsOut");
+
+  // ---- series state ------------------------------------------------------
+  var slot = 0;
+  var series = DATA.series.map(function (s) {
+    var isRef = !!s.ref;
+    var color = s.color || PALETTE[slot % PALETTE.length];
+    if (!isRef && !s.color) slot++;
+    return {
+      label: s.label,
+      color: color,
+      ref: s.ref || null,
+      overflow: !isRef && slot > PALETTE.length,
+      freq: DATA.freq,
+      rin: s.rin.map(function (v) { return v / 10; }),   // stored as tenths of a dB
+      hidden: false,
+      binned: null,
+      integ: null
+    };
+  });
+  var solo = -1;          // index of isolated trace, or -1
+  var hover = -1;         // index under the pointer / legend hover
+  var cursorX = null;
+
+  // ---- maths -------------------------------------------------------------
+  function logbin(freq, rin, perDecade) {
+    var fo = [], ro = [], i;
+    for (i = 0; i < freq.length && freq[i] < SMOOTH_ABOVE; i++) {
+      fo.push(freq[i]); ro.push(rin[i]);
+    }
+    var start = i;
+    if (start < freq.length) {
+      var fmax = freq[freq.length - 1];
+      var n = Math.max(1, Math.ceil(Math.log10(fmax / SMOOTH_ABOVE) * perDecade));
+      var lo = Math.log10(SMOOTH_ABOVE), hi = Math.log10(fmax * 1.0001);
+      var sumP = 0, sumL = 0, cnt = 0, bin = 0;
+      for (i = start; i < freq.length; i++) {
+        var b = Math.min(n - 1, Math.floor((Math.log10(freq[i]) - lo) / (hi - lo) * n));
+        if (b !== bin && cnt) {
+          fo.push(Math.exp(sumL / cnt));
+          ro.push(10 * Math.log10(sumP / cnt));
+          sumP = 0; sumL = 0; cnt = 0;
+        }
+        bin = b;
+        sumP += Math.pow(10, rin[i] / 10);
+        sumL += Math.log(freq[i]);
+        cnt++;
+      }
+      if (cnt) {
+        fo.push(Math.exp(sumL / cnt));
+        ro.push(10 * Math.log10(sumP / cnt));
+      }
+    }
+    return { f: fo, r: ro };
+  }
+
+  function integrate(freq, rin, lo, hi) {
+    var acc = 0;
+    for (var i = 1; i < freq.length; i++) {
+      if (freq[i] < lo || freq[i] > hi) continue;
+      var a = Math.pow(10, rin[i - 1] / 10), b = Math.pow(10, rin[i] / 10);
+      acc += 0.5 * (a + b) * (freq[i] - freq[i - 1]);
+    }
+    return Math.sqrt(acc);
+  }
+
+  // The slider runs heavy -> light -> off. Its top stop means "no smoothing":
+  // the raw spectrum, every FFT bin, exactly as exported.
+  var RAW = 408;
+
+  function binsOf() { return +binsInput.value; }
+  function isRaw() { return binsOf() >= RAW; }
+
+  function rebin() {
+    var per = binsOf(), raw = isRaw();
+    series.forEach(function (s) {
+      s.binned = raw ? { f: s.freq, r: s.rin } : logbin(s.freq, s.rin, per);
+    });
+  }
+
+  // ---- geometry ----------------------------------------------------------
+  var pad = { l: 62, r: 16, t: 14, b: 40 };
+  var W = 0, H = 0;
+
+  function sizeCanvas() {
+    var dpr = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function xOf(f) {
+    var t = (Math.log10(f) - Math.log10(FMIN)) / (Math.log10(FMAX) - Math.log10(FMIN));
+    return pad.l + t * (W - pad.l - pad.r);
+  }
+  function yOf(v) {
+    var t = (v - YMAX) / (YMIN - YMAX);
+    return pad.t + t * (H - pad.t - pad.b);
+  }
+  function fOfX(x) {
+    var t = (x - pad.l) / (W - pad.l - pad.r);
+    return Math.pow(10, Math.log10(FMIN) + t * (Math.log10(FMAX) - Math.log10(FMIN)));
+  }
+
+  function cssVar(n) {
+    return getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  }
+  function trimZeros(s) {
+    return s.indexOf(".") >= 0 ? s.replace(/\.?0+$/, "") : s;   // never touch "10"
+  }
+  function fmtHz(f) {
+    if (f >= 1e6) return trimZeros((f / 1e6).toFixed(f >= 1e7 ? 0 : 2)) + " MHz";
+    if (f >= 1e3) return trimZeros((f / 1e3).toFixed(f >= 1e4 ? 0 : 2)) + " kHz";
+    return trimZeros(f.toFixed(f >= 100 ? 0 : 1)) + " Hz";
+  }
+
+  // ---- drawing -----------------------------------------------------------
+  function draw() {
+    var ink = cssVar("--ink"), muted = cssVar("--muted"), grid = cssVar("--grid"),
+        axis = cssVar("--axis"), fade = cssVar("--fade"), surface = cssVar("--surface");
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = surface;
+    ctx.fillRect(0, 0, W, H);
+
+    var font = '"IBM Plex Mono", ui-monospace, monospace';
+
+    // gridlines: every 10 dB, and each decade
+    ctx.strokeStyle = grid; ctx.lineWidth = 1;
+    ctx.fillStyle = muted; ctx.font = "11px " + font;
+    ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for (var v = Math.ceil(YMIN / 10) * 10; v <= YMAX; v += 10) {
+      var y = Math.round(yOf(v)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillText(String(v), pad.l - 10, y);
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    var d0 = Math.ceil(Math.log10(FMIN)), d1 = Math.floor(Math.log10(FMAX));
+    for (var d = d0; d <= d1; d++) {
+      for (var m = 1; m < 10; m++) {
+        var f = m * Math.pow(10, d);
+        if (f < FMIN || f > FMAX) continue;
+        var x = Math.round(xOf(f)) + 0.5;
+        ctx.strokeStyle = grid;
+        ctx.globalAlpha = m === 1 ? 1 : 0.45;
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, H - pad.b); ctx.stroke();
+        ctx.globalAlpha = 1;
+        if (m === 1) ctx.fillText(fmtHz(f), x, H - pad.b + 9);
+      }
+    }
+
+    // axes
+    ctx.strokeStyle = axis; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pad.l + 0.5, pad.t); ctx.lineTo(pad.l + 0.5, H - pad.b + 0.5);
+    ctx.lineTo(W - pad.r, H - pad.b + 0.5); ctx.stroke();
+
+    // axis titles
+    ctx.fillStyle = ink; ctx.font = '12px "IBM Plex Sans", system-ui, sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText("Frequency, Hz", pad.l + (W - pad.l - pad.r) / 2, H - 2);
+    ctx.save();
+    ctx.translate(13, pad.t + (H - pad.t - pad.b) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textBaseline = "top";
+    ctx.fillText("RIN, dBc/Hz", 0, 0);
+    ctx.restore();
+
+    // traces: dimmed first, emphasised last
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b);
+    ctx.clip();
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+
+    var focus = solo >= 0 ? solo : hover;
+    var order = series.map(function (_, i) { return i; }).sort(function (a, b) {
+      return (a === focus ? 1 : 0) - (b === focus ? 1 : 0);
+    });
+    order.forEach(function (i) {
+      var s = series[i];
+      if (s.hidden) return;
+      if (solo >= 0 && i !== solo && hover !== i) {
+        ctx.strokeStyle = fade; ctx.lineWidth = 0.8; ctx.globalAlpha = 0.9;
+      } else if (focus >= 0 && i !== focus) {
+        ctx.strokeStyle = fade; ctx.lineWidth = 0.8; ctx.globalAlpha = 0.9;
+      } else {
+        ctx.strokeStyle = s.color;
+        var base = s.ref === "BACKGROUND" ? 0.8 : (s.ref ? 1.3 : 1.0);
+        ctx.lineWidth = focus === i ? base + 0.7 : base;
+        ctx.globalAlpha = 1;
+      }
+      var f = s.binned.f, r = s.binned.r, started = false;
+      ctx.beginPath();
+      for (var k = 0; k < f.length; k++) {
+        if (f[k] < FMIN * 0.5) continue;
+        var X = xOf(f[k]), Y = yOf(r[k]);
+        if (!started) { ctx.moveTo(X, Y); started = true; } else { ctx.lineTo(X, Y); }
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
+    // crosshair
+    if (cursorX !== null) {
+      ctx.strokeStyle = axis; ctx.globalAlpha = 0.65; ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(Math.round(cursorX) + 0.5, pad.t);
+      ctx.lineTo(Math.round(cursorX) + 0.5, H - pad.b);
+      ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // ---- hit testing & tooltip --------------------------------------------
+  function valueAt(s, f) {
+    var arr = s.binned.f, k = 0, lo = 0, hi = arr.length - 1;
+    while (lo <= hi) { k = (lo + hi) >> 1; if (arr[k] < f) lo = k + 1; else hi = k - 1; }
+    var i = Math.max(0, Math.min(arr.length - 1, lo));
+    var j = Math.max(0, i - 1);
+    return Math.abs(arr[i] - f) < Math.abs(arr[j] - f) ? s.binned.r[i] : s.binned.r[j];
+  }
+
+  function onMove(ev) {
+    var rect = canvas.getBoundingClientRect();
+    var mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+    if (mx < pad.l || mx > W - pad.r || my < pad.t || my > H - pad.b) { onLeave(); return; }
+    cursorX = mx;
+    var f = fOfX(mx);
+
+    var rows = [], nearest = -1, best = 1e9;
+    series.forEach(function (s, i) {
+      if (s.hidden) return;
+      var v = valueAt(s, f);
+      var dy = Math.abs(yOf(v) - my);
+      if (dy < best) { best = dy; nearest = i; }
+      rows.push({ i: i, v: v });
+    });
+    if (solo < 0) hover = best < 26 ? nearest : -1;
+    rows.sort(function (a, b) { return b.v - a.v; });
+
+    var html = '<span class="f">' + fmtHz(f) + "</span>";
+    rows.forEach(function (r) {
+      var s = series[r.i];
+      html += '<div class="row' + (r.i === nearest ? " top" : "") + '">' +
+        '<span class="sw" style="background:' + s.color + '"></span>' +
+        '<span>' + escapeHtml(s.label) + '</span>' +
+        '<span class="v">' + r.v.toFixed(1) + '</span></div>';
+    });
+    tip.innerHTML = html;
+    tip.classList.add("on");
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var left = mx + 18, top = my + 18;
+    if (left + tw > W - 4) left = mx - tw - 18;
+    if (top + th > H - 4) top = my - th - 18;
+    tip.style.left = Math.max(4, left) + "px";
+    tip.style.top = Math.max(4, top) + "px";
+    draw();
+  }
+
+  function onLeave() {
+    cursorX = null;
+    if (solo < 0) hover = -1;
+    tip.classList.remove("on");
+    draw();
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  // ---- legend ------------------------------------------------------------
+  function buildLegend() {
+    legendEl.innerHTML = "";
+    series.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "legend-item";
+      b.setAttribute("aria-pressed", solo === i ? "true" : "false");
+      b.innerHTML = '<span class="sw" style="background:' + s.color + '"></span>' +
+        '<span class="nm">' + escapeHtml(s.label) + "</span>" +
+        '<span class="val">' + (s.integ !== null ? s.integ : "") + "</span>";
+      b.addEventListener("click", function (ev) {
+        if (ev.metaKey || ev.ctrlKey) {
+          s.hidden = !s.hidden;
+          if (s.hidden && solo === i) solo = -1;
+        } else {
+          solo = solo === i ? -1 : i;
+          if (solo === i) s.hidden = false;
+        }
+        hover = -1;
+        syncLegend(); draw();
+      });
+      b.addEventListener("mouseenter", function () {
+        if (solo < 0 && !s.hidden) { hover = i; draw(); }
+      });
+      b.addEventListener("mouseleave", function () {
+        if (solo < 0 && hover === i) { hover = -1; draw(); }
+      });
+      legendEl.appendChild(b);
+    });
+    syncLegend();
+  }
+
+  function syncLegend() {
+    Array.prototype.forEach.call(legendEl.children, function (b, i) {
+      var s = series[i];
+      var state = s.hidden ? "off" : (solo === i ? "solo" : "on");
+      b.dataset.state = state;
+      b.setAttribute("aria-pressed", state === "solo" ? "true" : "false");
+      b.querySelector(".val").textContent = s.integ !== null ? s.integ : "";
+    });
+  }
+
+  function recomputeIntegrals() {
+    series.forEach(function (s) {
+      var pct = integrate(s.freq, s.rin, DATA.bandLo, DATA.bandHi) * 100;
+      s.integ = pct.toFixed(4) + " %";
+    });
+  }
+
+  // ---- drag & drop of extra scans ---------------------------------------
+  function parseCsv(name, text) {
+    var lines = text.split(/\r?\n/);
+    var start = -1;
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].indexOf("Frequency (Hz)") === 0) { start = i + 1; break; }
+    }
+    if (start < 0) return null;
+    var f = [], r = [];
+    for (var k = start; k < lines.length; k++) {
+      if (!lines[k]) continue;
+      var p = lines[k].split(",");
+      var fq = parseFloat(p[0]), rn = parseFloat(p[3]);
+      if (!isFinite(fq) || !isFinite(rn) || fq <= 0) continue;
+      f.push(fq); r.push(rn);
+    }
+    if (!f.length) return null;
+    var label = name.replace(/\.csv$/i, "").replace(/^[0-9a-f]{8}-/, "")
+      .replace(/_/g, " ").replace(/\s{2,}/g, " - ").trim();
+    return { label: label, freq: f, rin: r };
+  }
+
+  function addSeries(parsed) {
+    var i = series.length;
+    var s = {
+      label: parsed.label, color: PALETTE[i % PALETTE.length], ref: null,
+      overflow: i >= PALETTE.length,
+      freq: parsed.freq, rin: parsed.rin,
+      hidden: false, binned: null, integ: null
+    };
+    s.binned = isRaw() ? { f: s.freq, r: s.rin }
+                       : logbin(s.freq, s.rin, binsOf());
+    series.push(s);
+  }
+
+  function noteOverflow() {
+    var extra = series.filter(function (s) { return s.overflow; });
+    var box = document.getElementById("overflow");
+    box.innerHTML = extra.length
+      ? '<div class="warn"><strong>' + series.length + " traces on one set of axes.</strong> " +
+        "The palette holds 8 distinguishable colours, so the last " + extra.length +
+        " reuse earlier hues — isolate a trace from the legend to read it, or run " +
+        "<code>make_plot.py --facet</code> for one panel per supply.</div>"
+      : "";
+  }
+
+  plate.addEventListener("dragover", function (e) { e.preventDefault(); plate.classList.add("drop"); });
+  plate.addEventListener("dragleave", function () { plate.classList.remove("drop"); });
+  plate.addEventListener("drop", function (e) {
+    e.preventDefault(); plate.classList.remove("drop");
+    var files = Array.prototype.slice.call(e.dataTransfer.files)
+      .filter(function (f) { return /\.csv$/i.test(f.name); });
+    var pending = files.length;
+    if (!pending) return;
+    files.forEach(function (file) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var parsed = parseCsv(file.name, String(fr.result));
+        if (parsed) addSeries(parsed);
+        if (--pending === 0) {
+          recomputeIntegrals(); buildLegend(); noteOverflow(); draw();
+        }
+      };
+      fr.readAsText(file);
+    });
+  });
+
+  // ---- wiring ------------------------------------------------------------
+  var binsUnit = document.getElementById("binsUnit");
+  function syncBinsLabel() {
+    var raw = isRaw();
+    binsOut.textContent = raw ? "off" : binsInput.value;
+    binsUnit.innerHTML = raw ? "raw spectrum"
+                             : "bins/dec &gt;1 kHz";
+  }
+  binsInput.addEventListener("input", function () {
+    syncBinsLabel(); rebin(); draw();
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    solo = -1; hover = -1;
+    series.forEach(function (s) { s.hidden = false; });
+    syncLegend(); draw();
+  });
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerleave", onLeave);
+  window.addEventListener("resize", function () { sizeCanvas(); draw(); });
+  if (window.matchMedia) {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    (mq.addEventListener ? mq.addEventListener.bind(mq, "change") : mq.addListener.bind(mq))(function () { draw(); });
+  }
+
+  syncBinsLabel();
+  rebin();
+  recomputeIntegrals();
+  buildLegend();
+  noteOverflow();
+  sizeCanvas();
+  draw();
+  // fonts can land after first paint and shift metrics
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
