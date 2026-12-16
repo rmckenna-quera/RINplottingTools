@@ -48,7 +48,7 @@ def build_payload():
         "fmin": rc.FMIN, "fmax": rc.FMAX,
         "ymin": rc.YMIN, "ymax": rc.YMAX,
         "smoothAbove": rc.SMOOTH_ABOVE,
-        "bandLo": rc.FMIN, "bandHi": rc.FMAX,
+        "bandLo": rc.BAND_LO, "bandHi": rc.BAND_HI,
         "freq": [round(float(x), 3) for x in ref_freq],
         "series": payload,
     }
@@ -80,7 +80,7 @@ def main():
             .replace("Bench record · 8 configurations", f"Interactive · {n} {unit}")
             .replace("RIN TESTING - RF source configurations driving AOM", args.title)
             .replace("EC111 vs G60M RF source, comparing output channel, output level, LP filtering and fan state · in-loop detector, servo closed", args.subtitle)
-            .replace("100 Hz – 3 MHz", f"{rc.FMIN:g} Hz - {rc.FMAX/1e6:g} MHz")
+            .replace("100 Hz – 3 MHz", rc.BAND_LABEL)
             .replace("__RIN_DATA_JSON__",
                      json.dumps(data, separators=(",", ":"))))
 

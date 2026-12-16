@@ -48,7 +48,7 @@ def build_payload():
         "fmin": rc.FMIN, "fmax": rc.FMAX,
         "ymin": rc.YMIN, "ymax": rc.YMAX,
         "smoothAbove": rc.SMOOTH_ABOVE,
-        "bandLo": rc.FMIN, "bandHi": rc.FMAX,
+        "bandLo": rc.BAND_LO, "bandHi": rc.BAND_HI,
         "freq": [round(float(x), 3) for x in ref_freq],
         "series": payload,
     }
@@ -80,7 +80,7 @@ def main():
             .replace("__EYEBROW__", f"Interactive · {n} {unit}")
             .replace("__TITLE__", args.title)
             .replace("__SUBTITLE__", args.subtitle)
-            .replace("__BAND__", f"{rc.FMIN:g} Hz - {rc.FMAX/1e6:g} MHz")
+            .replace("__BAND__", rc.BAND_LABEL)
             .replace("__RIN_DATA_JSON__",
                      json.dumps(data, separators=(",", ":"))))
 

@@ -72,7 +72,8 @@ All in `rin_common.py` unless noted:
 | What | Where |
 |---|---|
 | Titles, source, load, unit noun, slide title | `EXPERIMENT` dict |
-| Axis limits | `FMIN`/`FMAX`, `YMIN`/`YMAX` |
+| Axis limits | `FMIN`/`FMAX` (10 Hz – 3 MHz), `YMIN`/`YMAX` |
+| Integration band (ranking, legend values, slides) | `BAND_LO`/`BAND_HI` (100 Hz – 3 MHz) |
 | Smoothing amount | `BINS_PER_DECADE` — 48 is heavy, 160 is default, 250 is light. Also `--bins` on the command line. `--bins 0` on `make_plot.py` / `make_slide.py` = raw. |
 | Where smoothing starts | `SMOOTH_ABOVE` (default 1 kHz) |
 | Title / subtitle per run | `--title` / `--subtitle` on any generator. `--subtitle ""` removes it. |

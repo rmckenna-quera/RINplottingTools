@@ -19,7 +19,7 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "data")
 OUT.mkdir(parents=True, exist_ok=True)
 
 # three-band grid like the Thorlabs PNA1 export (band joins at 24.4 and 390.6 kHz)
-f1 = np.arange(9, 4097) * 5.960464
+f1 = np.arange(2, 4097) * 5.960464
 f2 = np.arange(257, 4097) * 95.367432
 f3 = np.arange(257, 1968) * 1525.878906
 FREQ = np.concatenate([f1, f2, f3])

@@ -29,7 +29,11 @@ EXPERIMENT = {
 }
 
 # --- plot configuration -----------------------------------------------------
-FMIN, FMAX = 100.0, 3.0e6      # x-axis limits, Hz
+FMIN, FMAX = 10.0, 3.0e6       # x-axis limits, Hz
+# Integration band for the ranking, legend values and slides. Kept separate
+# from the axis window so widening the plot does not change the numbers.
+BAND_LO, BAND_HI = 100.0, 3.0e6
+BAND_LABEL = f"{BAND_LO:g} Hz – {BAND_HI/1e6:g} MHz"
 YMIN, YMAX = -155.0, -75.0     # y-axis limits, dBc/Hz
 SMOOTH_ABOVE = 1.0e3           # raw spectrum below this, log-binned above
 BINS_PER_DECADE = 160          # lower = smoother. 48 is heavy, 250 is light.

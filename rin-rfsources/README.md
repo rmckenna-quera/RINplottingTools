@@ -68,7 +68,8 @@ All in `rin_common.py` unless noted:
 
 | What | Where |
 |---|---|
-| Axis limits | `FMIN`/`FMAX`, `YMIN`/`YMAX` |
+| Axis limits | `FMIN`/`FMAX` (10 Hz – 3 MHz), `YMIN`/`YMAX` |
+| Integration band (ranking, legend values, slides) | `BAND_LO`/`BAND_HI` (100 Hz – 3 MHz) |
 | Smoothing amount | `BINS_PER_DECADE` — 48 is heavy, 160 is current, 250 is light. Also `--bins` on the command line. |
 | Where smoothing starts | `SMOOTH_ABOVE` (default 1 kHz) |
 | Title / subtitle | `--title` / `--subtitle` on `make_plot.py`, or the `DEFAULT_*` constants in it. `--subtitle ""` removes it. |

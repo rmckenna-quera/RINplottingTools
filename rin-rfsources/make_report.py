@@ -43,7 +43,7 @@ def stats(series):
     """Ranked rows plus the header facts, straight from the loaded scans."""
     rows = []
     for label, freq, rin, meta in series:
-        frac = rc.integrate(freq, rin, rc.FMIN, rc.FMAX)
+        frac = rc.integrate(freq, rin, rc.BAND_LO, rc.BAND_HI)
         row = {"label": label, "pct": frac * 100, "db": 20 * np.log10(frac),
                "vrms": float(meta["V_RMS(V)"]),
                "scans": int(meta["Scans in Average"]),
@@ -129,12 +129,13 @@ def main():
     vs = [r["vrms"] for r in rows]
     scans = [r["scans"] for r in rows]
     dates = sorted({r["date"] for r in rows})
-    band = f"{rc.FMIN:g} Hz – {rc.FMAX/1e6:g} MHz"
+    band = rc.BAND_LABEL                                   # integration band
+    span = f"{rc.FMIN:g} Hz – {rc.FMAX/1e6:g} MHz"        # plotted axis window
 
     header_extra = (header_extra
                     .replace("__VRANGE__", f"{min(vs):.3f} – {max(vs):.3f} V")
                     .replace("__SCANS__", f"{min(scans)} – {max(scans)}")
-                    .replace("__SPAN__", band)
+                    .replace("__SPAN__", span)
                     .replace("__DATES__", " / ".join(dates))
                     .replace("__SOURCE__", rc.EXPERIMENT["source"])
                     .replace("__LOAD__", rc.EXPERIMENT["load"]))

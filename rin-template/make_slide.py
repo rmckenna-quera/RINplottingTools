@@ -10,7 +10,7 @@ from every RIN CSV in ./data.
 Slides follow the house conventions: raw (unbinned) spectra by default, white
 background, thin solid lines, one colour per trace, x log 100 Hz – 3 MHz, y in
 dBc/Hz with 10 dB gridlines. The panels layout gives one panel per trace with
-the integrated RIN over the plot band in bold under each panel title; the
+the integrated RIN over the integration band in bold under each panel title; the
 overlay layout puts everything on one set of axes with the integrated RIN
 appended to each legend entry. `--bins N` applies the same log-binning that
 make_plot.py uses if a smoothed slide is wanted.
@@ -38,8 +38,8 @@ DEFAULT_SUBTITLE = rc.EXPERIMENT.get("subtitle", "")
 
 
 def integrated_pct(series):
-    """label -> integrated RIN over the plot band, in % RMS (unbinned data)."""
-    return {label: rc.integrate(freq, rin, rc.FMIN, rc.FMAX) * 100
+    """label -> integrated RIN over the integration band, in % RMS (unbinned data)."""
+    return {label: rc.integrate(freq, rin, rc.BAND_LO, rc.BAND_HI) * 100
             for label, freq, rin, _ in series}
 
 
@@ -76,7 +76,7 @@ def overlay_slide(traces, integ, title, subtitle):
     leg = ax.legend(handles=order, loc="upper right", frameon=True, fontsize=11,
                     ncol=2 if len(traces) > 4 else 1, handlelength=2.4,
                     borderpad=0.7, labelspacing=0.5, columnspacing=1.6,
-                    title=f"Integrated RIN, {rc.FMIN:g} Hz – {rc.FMAX/1e6:g} MHz",
+                    title=f"Integrated RIN, {rc.BAND_LABEL}",
                     title_fontsize=10.5)
     leg.get_frame().set_facecolor("white")
     leg.get_frame().set_edgecolor("#c9c8c2")

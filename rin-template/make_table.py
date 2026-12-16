@@ -6,8 +6,8 @@
 Prints a table and writes outputs/RIN_integrated_summary.csv.
 
 Integrated RIN is the square root of the RIN PSD integrated over a band,
-expressed as fractional RMS (x100 for %). The ranking band is 100 Hz - 3 MHz
-to match the plot; the sub-bands show where each supply's contribution sits.
+expressed as fractional RMS (x100 for %). The ranking band is rc.BAND_LO -
+rc.BAND_HI (100 Hz - 3 MHz); the sub-bands show where each supply's contribution sits.
 The rightmost column is the instrument's own full-band RMS figure straight
 from the CSV preamble (it includes everything below 100 Hz, so it is always
 larger).
@@ -23,7 +23,7 @@ import rin_common as rc
 BANDS = [("100 Hz-1 kHz", 100.0, 1e3),
          ("1-10 kHz", 1e3, 1e4),
          ("10 kHz-3 MHz", 1e4, 3e6)]
-RANK_BAND = ("100 Hz-3 MHz", 100.0, 3e6)
+RANK_BAND = (rc.BAND_LABEL, rc.BAND_LO, rc.BAND_HI)
 
 
 def main():
